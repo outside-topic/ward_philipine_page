@@ -103,7 +103,7 @@
 
     try {
       const pageResult = await fetchCourses(1);
-      state.courses = pageResult.records;
+      state.courses = mergeUniqueCourses([], pageResult.records);
       state.courseNextPage = pageResult.nextPage;
       state.courseTotal = pageResult.total;
       state.coursePageCount = pageResult.pageCount;
@@ -139,6 +139,27 @@
   }
   function getCoursePrice(course) {
     return course.fee ?? course.amount ?? course.price ?? course.regular_fee ?? null;
+  }
+
+  function getCourseKey(course) {
+    if (course.id !== null && course.id !== undefined) return "id:" + String(course.id);
+    if (course.slug) return "slug:" + String(course.slug).toLowerCase();
+
+    const name = String(course.name ?? course.title ?? "").trim().toLowerCase();
+    const subjectId = getCourseSubjectId(course);
+    return "name:" + name + ":subject:" + String(subjectId ?? "");
+  }
+
+  function mergeUniqueCourses(existingCourses, incomingCourses) {
+    const merged = [];
+    const seen = new Set();
+    (existingCourses || []).concat(incomingCourses || []).forEach(function (course) {
+      const key = getCourseKey(course);
+      if (seen.has(key)) return;
+      seen.add(key);
+      merged.push(course);
+    });
+    return merged;
   }
 
   function subjectInitial(name) {
@@ -241,6 +262,7 @@
     const status = document.getElementById("wa-ph-course-status");
     const count = document.getElementById("wa-ph-course-count");
     grid.replaceChildren();
+    courses = mergeUniqueCourses([], courses);
 
     status.hidden = !state.isLoadingAllCourses;
     count.textContent = state.isLoadingAllCourses && !courses.length
@@ -272,7 +294,7 @@
 
       const badge = document.createElement("span");
       badge.className = "wa-ph-course-badge";
-      badge.textContent = course.type === "c" ? "Professional Certificate" : "Professional Programme";
+      badge.textContent = course.type === "c" ? "Self Paced" : "Live session";
       imageWrap.append(image, badge);
 
       const content = document.createElement("div");
@@ -348,7 +370,7 @@
           })
         );
         pageResults.forEach(function (pageResult) {
-          state.courses.push(...pageResult.records);
+          state.courses = mergeUniqueCourses(state.courses, pageResult.records);
         });
         state.courseNextPage = pageResults[pageResults.length - 1].nextPage;
         renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
@@ -371,7 +393,7 @@
     }
     try {
       const pageResult = await fetchCourses(state.courseNextPage);
-      state.courses.push(...pageResult.records);
+      state.courses = mergeUniqueCourses(state.courses, pageResult.records);
       state.courseNextPage = pageResult.nextPage;
       state.courseTotal = pageResult.total;
       state.coursePageCount = pageResult.pageCount;
