@@ -141,6 +141,21 @@
     return course.fee ?? course.amount ?? course.price ?? course.regular_fee ?? null;
   }
 
+  function formatCourseStartDate(value) {
+    if (!value) return "";
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+    const date = dateOnly
+      ? new Date(Date.UTC(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3])))
+      : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("en-PH", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC"
+    }).format(date);
+  }
+
   function getCourseKey(course) {
     if (course.id !== null && course.id !== undefined) return "id:" + String(course.id);
     if (course.slug) return "slug:" + String(course.slug).toLowerCase();
@@ -304,6 +319,14 @@
       const duration = document.createElement("span");
       duration.textContent = "Duration: " + (course.length || course.duration || "Not Specified");
       meta.appendChild(duration);
+      if (course.type !== "c") {
+        const startDate = formatCourseStartDate(course.start_date);
+        if (startDate) {
+          const start = document.createElement("span");
+          start.textContent = "Starts: " + startDate;
+          meta.appendChild(start);
+        }
+      }
 
       const title = document.createElement("h3");
       title.textContent = course.name || course.title || "Course";
