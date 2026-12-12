@@ -307,4 +307,5 @@
   #wa-ph-details-modal .wa-ph-modal-header,
   #wa-ph-details-modal .wa-ph-modal-body { padding: 20px; }
   #wa-ph-details-modal .wa-ph-detail-section { padding: 18px; }
+  .wa-ph-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
