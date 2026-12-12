@@ -188,8 +188,8 @@
       card.dataset.subjectId = String(id);
 
       const icon = document.createElement("span");
-      icon.className = "wa-ph-subject-card-icon";
-      icon.textContent = subjectInitial(name);
+      // icon.className = "wa-ph-subject-card-icon";
+      // icon.textContent = subjectInitial(name);
 
       const title = document.createElement("h3");
       title.textContent = name;
