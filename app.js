@@ -283,7 +283,7 @@
       const price = document.createElement("div");
       price.className = "wa-ph-course-price";
       const priceValue = getCoursePrice(course);
-      price.innerHTML = "Course fee" + (priceValue ? "<strong>USD " + escapeHtml(String(priceValue)) + "</strong>" : "<strong>Contact us</strong>");
+      // price.innerHTML = "Course fee" + (priceValue ? "<strong>USD " + escapeHtml(String(priceValue)) + "</strong>" : "<strong>Contact us</strong>");
 
       const actions = document.createElement("div");
       actions.className = "wa-ph-course-actions";
@@ -409,7 +409,7 @@
       ["Duration", course.length || course.duration || "Not specified"],
       ["Qualification", course.accreditation || course.certificate_name || "View available information"],
       ["Entry requirements", stripHtml(course.Eligibility || course.entry_requirements || course.compatibility) || "Not specified"],
-      ["Course fee", getCoursePrice(course) ? "USD " + getCoursePrice(course) : "Contact us"]
+      // ["Course fee", getCoursePrice(course) ? "USD " + getCoursePrice(course) : "Contact us"]
     ].forEach(function (item) {
       const fact = document.createElement("div");
       fact.className = "wa-ph-detail-fact";
