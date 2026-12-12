@@ -280,7 +280,7 @@
       const meta = document.createElement("div");
       meta.className = "wa-ph-course-meta";
       const duration = document.createElement("span");
-      duration.textContent = "Duration: " + (course.length || course.duration || "Available on request");
+      duration.textContent = "Duration: " + (course.length || course.duration || "Not Specified");
       meta.appendChild(duration);
 
       const title = document.createElement("h3");
