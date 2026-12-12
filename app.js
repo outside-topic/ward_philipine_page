@@ -15,10 +15,12 @@
     selectedCourse: null,
     courseNextPage: null,
     courseTotal: null,
+    coursePageCount: null,
     isLoadingAllCourses: false
   };
 
   const priorityNames = ["Human Resources", "Human Resource Management", "Supply Chain", "Supply Chain & Logistics", "Project Management", "Finance & Accounting"];
+  const coursePageBatchSize = 3;
   const fallbackImage = "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=80";
 
   function initializeLandingPage() {
@@ -72,6 +74,7 @@
     return {
       records: records,
       total: Number.isFinite(total) ? total : null,
+      pageCount: Number.isFinite(total) && total > 0 ? Math.ceil(total / pageSize) : null,
       nextPage: hasNext ? currentPage + 1 : null
     };
   }
@@ -103,6 +106,7 @@
       state.courses = pageResult.records;
       state.courseNextPage = pageResult.nextPage;
       state.courseTotal = pageResult.total;
+      state.coursePageCount = pageResult.pageCount;
       if (state.selectedSubjectId) {
         renderCourses(filterCoursesBySubject(state.selectedSubjectId));
       } else {
@@ -237,11 +241,16 @@
     const status = document.getElementById("wa-ph-course-status");
     const count = document.getElementById("wa-ph-course-count");
     grid.replaceChildren();
-    status.hidden = true;
-    count.textContent = courses.length + (courses.length === 1 ? " programme" : " programmes");
+
+    status.hidden = !state.isLoadingAllCourses;
+    count.textContent = state.isLoadingAllCourses && !courses.length
+      ? "Loading courses..."
+      : courses.length + (courses.length === 1 ? " programme" : " programmes");
 
     if (!courses.length) {
+      if (state.isLoadingAllCourses) return;
       grid.innerHTML = '<div class="wa-ph-empty-state"><strong>No courses found</strong><br><span>Try another subject area or check back soon.</span></div>';
+      appendLoadMoreButton(grid);
       return;
     }
 
@@ -307,18 +316,20 @@
       grid.appendChild(column);
     });
 
-    if (state.courseNextPage) {
-      const loadColumn = document.createElement("div");
-      loadColumn.className = "col-12";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn wa-ph-primary-btn d-block mx-auto";
-      button.textContent = state.isLoadingAllCourses ? "Loading Courses..." : "Load More Courses";
-      button.disabled = state.isLoadingAllCourses;
-      if (!state.isLoadingAllCourses) button.addEventListener("click", loadNextCourses);
-      loadColumn.appendChild(button);
-      grid.appendChild(loadColumn);
-    }
+    if (!state.isLoadingAllCourses) appendLoadMoreButton(grid);
+  }
+
+  function appendLoadMoreButton(grid) {
+    if (!state.courseNextPage) return;
+    const loadColumn = document.createElement("div");
+    loadColumn.className = "col-12";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn wa-ph-primary-btn d-block mx-auto";
+    button.textContent = "Load More Courses";
+    button.addEventListener("click", loadNextCourses);
+    loadColumn.appendChild(button);
+    grid.appendChild(loadColumn);
   }
 
   async function loadAllCoursePages() {
@@ -326,9 +337,21 @@
     renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
     try {
       while (state.courseNextPage) {
-        const pageResult = await fetchCourses(state.courseNextPage);
-        state.courses.push(...pageResult.records);
-        state.courseNextPage = pageResult.nextPage;
+        const firstPage = state.courseNextPage;
+        const remainingPages = state.coursePageCount
+          ? Math.max(1, state.coursePageCount - firstPage + 1)
+          : coursePageBatchSize;
+        const pagesToFetch = Math.min(coursePageBatchSize, remainingPages);
+        const pageResults = await Promise.all(
+          Array.from({ length: pagesToFetch }, function (_, index) {
+            return fetchCourses(firstPage + index);
+          })
+        );
+        pageResults.forEach(function (pageResult) {
+          state.courses.push(...pageResult.records);
+        });
+        state.courseNextPage = pageResults[pageResults.length - 1].nextPage;
+        renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
       }
     } catch (error) {
       console.error("Course pagination error:", error);
@@ -351,6 +374,7 @@
       state.courses.push(...pageResult.records);
       state.courseNextPage = pageResult.nextPage;
       state.courseTotal = pageResult.total;
+      state.coursePageCount = pageResult.pageCount;
       renderCourses(filterCoursesBySubject(state.selectedSubjectId));
     } catch (error) {
       console.error("Course pagination error:", error);
@@ -427,8 +451,8 @@
     facts.className = "wa-ph-detail-grid";
     [
       ["Duration", course.length || course.duration || "Not specified"],
-      ["Qualification", course.accreditation || course.certificate_name || "View available information"],
-      ["Entry requirements", stripHtml(course.Eligibility || course.entry_requirements || course.compatibility) || "Not specified"],
+      // ["Qualification", course.accreditation || course.certificate_name || "View available information"],
+      // ["Entry requirements", stripHtml(course.Eligibility || course.entry_requirements || course.compatibility) || "Not specified"],
       // ["Course fee", getCoursePrice(course) ? "USD " + getCoursePrice(course) : "Contact us"]
     ].forEach(function (item) {
       const fact = document.createElement("div");
