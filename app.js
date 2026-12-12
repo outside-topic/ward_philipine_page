@@ -466,9 +466,10 @@
     });
     body.appendChild(facts);
 
-    addDetailSection(body, "Course Overview", course.description || course.short_description);
+    addDetailSection(body, "Course Overview", course.short_description);
     addDetailSection(body, "Course Description", course.description);
     addDetailSection(body, "Course Modules", course.module_description);
+    addDetailSection(body, "Exam Guidelines", course.exam_guideline);
     addDetailSection(body, "Competencies", course.Competency || course.competencies || course.course_objective);
     addDetailSection(body, "Compatibility / Entry Requirements", course.Eligibility || course.entry_requirements || course.compatibility);
     addDetailSection(body, "Additional Information", course.course_details || course.Takeaway);
