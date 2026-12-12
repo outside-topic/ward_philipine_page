@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1f3a">
+  <title>Professional Courses for the Philippines | World Academy</title>
+  <meta name="description" content="Explore internationally recognised professional courses from World Academy.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="./styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="wa-ph-landing">
+    <header class="wa-ph-navbar" aria-label="Main navigation">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand wa-ph-brand" href="#wa-ph-top" aria-label="World Academy home">
+            <span class="wa-ph-brand-mark">WA</span>
+            <span class="wa-ph-brand-copy"><strong>World Academy</strong><small>Philippines</small></span>
+          </a>
+          <button class="navbar-toggler wa-ph-navbar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#wa-ph-navigation" aria-controls="wa-ph-navigation" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="wa-ph-navigation">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+              <li class="nav-item"><a class="nav-link wa-ph-nav-link" href="#wa-ph-subjects">Subjects</a></li>
+              <li class="nav-item"><a class="nav-link wa-ph-nav-link" href="#wa-ph-courses">Courses</a></li>
+              <li class="nav-item"><a class="nav-link wa-ph-nav-link" href="#wa-ph-about">Why World Academy</a></li>
+              <li class="nav-item ms-lg-2">
+                <button class="btn btn-light wa-ph-nav-cta" type="button" data-wa-ph-advisor>Contact an Advisor</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="wa-ph-top">
+      <section class="wa-ph-hero">
+        <div class="wa-ph-hero-pattern" aria-hidden="true"></div>
+        <div class="container position-relative">
+          <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+              <div class="wa-ph-hero-content">
+                <p class="wa-ph-eyebrow">Professional learning for the Philippines</p>
+                <h1>Advance Your Career with Globally Recognized Professional Courses</h1>
+                <p class="wa-ph-hero-lead">Develop practical skills, gain professional competencies, and take the next step in your career with World Academy.</p>
+                <div class="wa-ph-hero-actions">
+                  <a class="btn wa-ph-primary-btn" href="#wa-ph-subjects">Explore Courses</a>
+                  <button class="btn wa-ph-secondary-btn" type="button" data-wa-ph-advisor>Contact an Advisor</button>
+                </div>
+                <div class="wa-ph-trust-row" aria-label="Programme benefits">
+                  <span><b>Flexible</b> online learning</span>
+                  <span><b>Professional</b> certifications</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="wa-ph-hero-visual">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Professionals learning together" class="wa-ph-hero-image">
+                <div class="wa-ph-hero-stat">
+                  <strong>804+</strong>
+                  <span>Learning opportunities</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wa-ph-subject-section" id="wa-ph-subjects">
+        <div class="container">
+          <div class="wa-ph-section-heading">
+            <div>
+              <p class="wa-ph-eyebrow wa-ph-eyebrow-dark">Find your direction</p>
+              <h2>Explore Subject Areas</h2>
+            </div>
+            <p>Choose an area to discover professional programmes designed around practical career needs.</p>
+          </div>
+          <div id="wa-ph-subject-status" class="wa-ph-loading" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Loading subject areas...
+          </div>
+          <div class="wa-ph-subject-grid" id="wa-ph-subject-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="wa-ph-course-section" id="wa-ph-courses">
+        <div class="container">
+          <div class="wa-ph-section-heading wa-ph-course-heading">
+            <div>
+              <p class="wa-ph-eyebrow wa-ph-eyebrow-dark">Available programmes</p>
+              <h2 id="wa-ph-course-title">Courses</h2>
+            </div>
+            <span class="wa-ph-course-count" id="wa-ph-course-count"></span>
+          </div>
+          <div id="wa-ph-course-status" class="wa-ph-loading" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Loading courses...
+          </div>
+          <div class="row g-4" id="wa-ph-course-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="wa-ph-about-section" id="wa-ph-about">
+        <div class="container">
+          <div class="wa-ph-section-heading wa-ph-about-heading">
+            <div>
+              <p class="wa-ph-eyebrow wa-ph-eyebrow-dark">Built for your progress</p>
+              <h2>Why Choose World Academy?</h2>
+            </div>
+          </div>
+          <div class="row g-4">
+            <article class="col-md-6 col-lg-3">
+              <div class="wa-ph-benefit-card">
+                <span class="wa-ph-benefit-number">01</span>
+                <h3>Global Perspective</h3>
+                <p>Build capabilities through international professional learning opportunities.</p>
+              </div>
+            </article>
+            <article class="col-md-6 col-lg-3">
+              <div class="wa-ph-benefit-card">
+                <span class="wa-ph-benefit-number">02</span>
+                <h3>Industry Focus</h3>
+                <p>Explore programmes structured around practical workplace knowledge.</p>
+              </div>
+            </article>
+            <article class="col-md-6 col-lg-3">
+              <div class="wa-ph-benefit-card">
+                <span class="wa-ph-benefit-number">03</span>
+                <h3>Flexible Learning</h3>
+                <p>Choose formats that fit alongside work and personal responsibilities.</p>
+              </div>
+            </article>
+            <article class="col-md-6 col-lg-3">
+              <div class="wa-ph-benefit-card">
+                <span class="wa-ph-benefit-number">04</span>
+                <h3>Career Development</h3>
+                <p>Advance your professional competencies and take on new challenges.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="wa-ph-process-section">
+        <div class="container">
+          <div class="wa-ph-section-heading wa-ph-process-heading">
+            <div>
+              <p class="wa-ph-eyebrow">Simple next steps</p>
+              <h2>How It Works</h2>
+            </div>
+          </div>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="wa-ph-process-step"><span>1</span><h3>Explore Courses</h3><p>Browse subject areas and find a programme that matches your goals.</p></div>
+            </div>
+            <div class="col-md-4">
+              <div class="wa-ph-process-step"><span>2</span><h3>Choose Your Programme</h3><p>Review course details, duration, and available qualifications.</p></div>
+            </div>
+            <div class="col-md-4">
+              <div class="wa-ph-process-step"><span>3</span><h3>Register and Start Learning</h3><p>Contact an advisor or begin the course registration process.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wa-ph-final-cta">
+        <div class="container">
+          <div class="wa-ph-final-cta-inner">
+            <div>
+              <p class="wa-ph-eyebrow">Take the next step</p>
+              <h2>Ready to advance your career?</h2>
+              <p>Speak with our team about the right programme for your goals.</p>
+            </div>
+            <div class="wa-ph-final-actions">
+              <button class="btn wa-ph-primary-btn" type="button" data-wa-ph-advisor>Contact an Advisor</button>
+              <a class="btn wa-ph-light-btn" href="#wa-ph-subjects">Explore Programmes</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wa-ph-footer">
+      <div class="container">
+        <div class="wa-ph-footer-inner">
+          <span><strong>World Academy</strong> Philippines</span>
+          <span>Professional learning. International perspective.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal fade" id="wa-ph-contact-modal" tabindex="-1" aria-labelledby="wa-ph-contact-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content wa-ph-modal-content">
+        <div class="modal-header wa-ph-modal-header">
+          <div><p class="wa-ph-modal-kicker">Course enquiry</p><h2 class="modal-title fs-5" id="wa-ph-contact-title">Contact an Advisor</h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body wa-ph-modal-body">
+          <form id="wa-ph-contact-form" novalidate>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label" for="wa-ph-full-name">Full Name</label><input class="form-control" id="wa-ph-full-name" name="fullName" required autocomplete="name"></div>
+              <div class="col-md-6"><label class="form-label" for="wa-ph-email">Email Address</label><input class="form-control" id="wa-ph-email" name="email" type="email" required autocomplete="email"></div>
+              <div class="col-md-6"><label class="form-label" for="wa-ph-phone">Phone Number</label><input class="form-control" id="wa-ph-phone" name="phone" type="tel" value="+63 " autocomplete="tel" required></div>
+              <div class="col-12"><label class="form-label" for="wa-ph-course-name">Course Name</label><input class="form-control" id="wa-ph-course-name" name="courseName" readonly></div>
+              <div class="col-12"><label class="form-label" for="wa-ph-message">Message</label><textarea class="form-control" id="wa-ph-message" name="message" rows="4" placeholder="Tell us how we can help"></textarea></div>
+            </div>
+            <div class="wa-ph-form-feedback" id="wa-ph-form-feedback" role="alert"></div>
+            <button class="btn wa-ph-primary-btn wa-ph-modal-submit" type="submit">Send Enquiry</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="wa-ph-details-modal" tabindex="-1" aria-labelledby="wa-ph-details-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content wa-ph-modal-content">
+        <div class="modal-header wa-ph-modal-header">
+          <div><p class="wa-ph-modal-kicker">Programme details</p><h2 class="modal-title fs-4" id="wa-ph-details-title"></h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body wa-ph-modal-body" id="wa-ph-details-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
