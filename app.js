@@ -4,6 +4,7 @@
   const API_CONFIG = {
     subjectAreasUrl: "https://worldacademy.uk/api/v1/subject-areas",
     coursesUrl: "https://worldacademy.uk/api/v1/courses",
+    searchCoursesUrl: "https://worldacademy.uk/api/v1/search-courses",
     enquiryHandler: null,
     registrationHandler: null
   };
@@ -16,7 +17,9 @@
     courseNextPage: null,
     courseTotal: null,
     coursePageCount: null,
-    isLoadingAllCourses: false
+    isLoadingAllCourses: false,
+    searchQuery: "",
+    isSearching: false
   };
 
   const priorityNames = ["Human Resources", "Human Resource Management", "Supply Chain", "Supply Chain & Logistics", "Project Management", "Finance & Accounting"];
@@ -29,6 +32,15 @@
     });
 
     document.getElementById("wa-ph-contact-form").addEventListener("submit", submitContactEnquiry);
+    document.getElementById("wa-ph-course-search-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      searchCourses(document.getElementById("wa-ph-course-search-input").value);
+    });
+    document.getElementById("wa-ph-course-search-clear").addEventListener("click", clearCourseSearch);
+    document.getElementById("wa-ph-course-search-input").addEventListener("input", function (event) {
+      const clearButton = document.getElementById("wa-ph-course-search-clear");
+      clearButton.hidden = !event.target.value.trim();
+    });
     loadData();
   }
 
@@ -77,6 +89,77 @@
       pageCount: Number.isFinite(total) && total > 0 ? Math.ceil(total / pageSize) : null,
       nextPage: hasNext ? currentPage + 1 : null
     };
+  }
+
+  async function fetchSearchCourses(searchItem) {
+    const response = await fetch(API_CONFIG.searchCoursesUrl, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ searchItem: searchItem })
+    });
+    if (!response.ok) throw new Error("Search request failed (" + response.status + ")");
+    const data = await response.json();
+    const records = Array.isArray(data.records)
+      ? data.records
+      : Array.isArray(data.data)
+        ? data.data
+        : Array.isArray(data)
+          ? data
+          : [];
+    return records;
+  }
+
+  async function searchCourses(searchItem) {
+    const query = String(searchItem || "").trim();
+    if (!query) {
+      clearCourseSearch();
+      return;
+    }
+
+    state.searchQuery = query;
+    state.isSearching = true;
+    document.getElementById("wa-ph-course-search-clear").hidden = false;
+    document.getElementById("wa-ph-course-title").textContent = 'Search: "' + query + '"';
+    const status = document.getElementById("wa-ph-course-status");
+    status.hidden = false;
+    status.textContent = "Searching courses...";
+    document.getElementById("wa-ph-course-grid").replaceChildren();
+    document.getElementById("wa-ph-course-count").textContent = "Searching...";
+
+    try {
+      const records = await fetchSearchCourses(query);
+      state.courses = mergeUniqueCourses([], records);
+      state.courseNextPage = null;
+      renderCourses(state.courses);
+    } catch (error) {
+      console.error("Course search error:", error);
+      state.isSearching = false;
+      const status = document.getElementById("wa-ph-course-status");
+      status.hidden = false;
+      status.textContent = "Courses could not be searched. Please try again.";
+      document.getElementById("wa-ph-course-grid").replaceChildren();
+      document.getElementById("wa-ph-course-count").textContent = "";
+    } finally {
+      if (state.isSearching) state.isSearching = false;
+    }
+  }
+
+  function clearCourseSearch() {
+    state.searchQuery = "";
+    state.isSearching = false;
+    const input = document.getElementById("wa-ph-course-search-input");
+    input.value = "";
+    document.getElementById("wa-ph-course-search-clear").hidden = true;
+
+    if (state.selectedSubjectId) {
+      handleSubjectSelection(state.selectedSubjectId, null, false);
+    } else {
+      document.getElementById("wa-ph-course-title").textContent = "Courses";
+      renderCourses(state.courses);
+    }
   }
 
   async function loadData() {
@@ -135,7 +218,12 @@
     return course.subject_area_id ?? course.subject_id ?? course.subjectId ?? course.subject?.id ?? null;
   }
   function getCourseImage(course) {
-    return course.picture ? "https://worldacademy.uk/storage/" + course.picture : (course.image_url ?? course.image ?? course.thumbnail ?? fallbackImage);
+    if (course.picture) {
+      return /^https?:\/\//i.test(course.picture)
+        ? course.picture
+        : "https://worldacademy.uk/storage/" + course.picture;
+    }
+    return course.image_url ?? course.image ?? course.thumbnail ?? fallbackImage;
   }
   function getCoursePrice(course) {
     return course.fee ?? course.amount ?? course.price ?? course.regular_fee ?? null;
@@ -221,6 +309,9 @@
   }
 
   function handleSubjectSelection(subjectId, sourceCard, shouldScroll) {
+    if (state.searchQuery) {
+      clearCourseSearch();
+    }
     state.selectedSubjectId = String(subjectId);
     document.querySelectorAll(".wa-ph-subject-card").forEach(function (card) {
       const active = card.dataset.subjectId === state.selectedSubjectId;
@@ -378,6 +469,7 @@
   }
 
   async function loadAllCoursePages() {
+    if (state.searchQuery) return;
     state.isLoadingAllCourses = true;
     renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
     try {
@@ -407,7 +499,7 @@
   }
 
   async function loadNextCourses() {
-    if (!state.courseNextPage) return;
+    if (!state.courseNextPage || state.searchQuery) return;
     const button = Array.from(document.querySelectorAll("#wa-ph-course-grid button"))
       .find(function (item) { return item.textContent === "Load More Courses"; });
     if (button) {

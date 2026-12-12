@@ -97,6 +97,14 @@
             </div>
             <span class="wa-ph-course-count" id="wa-ph-course-count"></span>
           </div>
+          <form class="wa-ph-course-search" id="wa-ph-course-search-form" role="search">
+            <label class="visually-hidden" for="wa-ph-course-search-input">Search courses</label>
+            <div class="wa-ph-course-search-control">
+              <input class="form-control" id="wa-ph-course-search-input" name="searchItem" type="search" placeholder="Search courses, subjects, or qualifications" autocomplete="off">
+              <button class="btn wa-ph-primary-btn" type="submit">Search</button>
+              <button class="btn wa-ph-course-search-clear" id="wa-ph-course-search-clear" type="button" hidden>Clear</button>
+            </div>
+          </form>
           <div id="wa-ph-course-status" class="wa-ph-loading" role="status">
             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
             Loading courses...
