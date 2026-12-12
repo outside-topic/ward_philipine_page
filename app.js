@@ -14,7 +14,8 @@
     selectedSubjectId: null,
     selectedCourse: null,
     courseNextPage: null,
-    courseTotal: null
+    courseTotal: null,
+    isLoadingAllCourses: false
   };
 
   const priorityNames = ["Human Resources", "Human Resource Management", "Supply Chain", "Supply Chain & Logistics", "Project Management", "Finance & Accounting"];
@@ -107,6 +108,7 @@
       } else {
         renderCourses(state.courses);
       }
+      if (state.courseNextPage) loadAllCoursePages();
     } catch (error) {
       console.error("Course data error:", error);
       document.getElementById("wa-ph-course-status").textContent = "Courses could not be loaded.";
@@ -311,10 +313,28 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "btn wa-ph-primary-btn d-block mx-auto";
-      button.textContent = "Load More Courses";
-      button.addEventListener("click", loadNextCourses);
+      button.textContent = state.isLoadingAllCourses ? "Loading Courses..." : "Load More Courses";
+      button.disabled = state.isLoadingAllCourses;
+      if (!state.isLoadingAllCourses) button.addEventListener("click", loadNextCourses);
       loadColumn.appendChild(button);
       grid.appendChild(loadColumn);
+    }
+  }
+
+  async function loadAllCoursePages() {
+    state.isLoadingAllCourses = true;
+    renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
+    try {
+      while (state.courseNextPage) {
+        const pageResult = await fetchCourses(state.courseNextPage);
+        state.courses.push(...pageResult.records);
+        state.courseNextPage = pageResult.nextPage;
+      }
+    } catch (error) {
+      console.error("Course pagination error:", error);
+    } finally {
+      state.isLoadingAllCourses = false;
+      renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
     }
   }
 
