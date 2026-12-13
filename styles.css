@@ -211,7 +211,7 @@
 .wa-ph-modal-body .form-label { color: var(--wa-ph-navy); font-size: 13px; font-weight: 700; }
 .wa-ph-modal-body .form-control { min-height: 46px; border-color: var(--wa-ph-line); border-radius: 4px; }
 .wa-ph-modal-body textarea.form-control { min-height: 100px; }
-.wa-ph-modal-submit { width: 100%; margin-top: 18px; }
+.wa-ph-modal-submit { width: 100%; margin-top: 18px; background-color: #174a7e;}
 .wa-ph-form-feedback { min-height: 20px; margin-top: 12px; font-size: 13px; }
 .wa-ph-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
 .wa-ph-detail-fact { padding: 14px; background: var(--wa-ph-cloud); border-left: 3px solid var(--wa-ph-teal); }
