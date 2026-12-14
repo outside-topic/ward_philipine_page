@@ -19,7 +19,12 @@
     coursePageCount: null,
     isLoadingAllCourses: false,
     searchQuery: "",
-    isSearching: false
+    isSearching: false,
+    searchResults: [],
+    searchCurrentPage: 1,
+    searchHasNextPage: false,
+    isLoadingSearchPage: false,
+    searchRequestId: 0
   };
 
   const priorityNames = ["Human Resources", "Human Resource Management", "Supply Chain", "Supply Chain & Logistics", "Project Management", "Finance & Accounting"];
@@ -91,8 +96,10 @@
     };
   }
 
-  async function fetchSearchCourses(searchItem) {
-    const response = await fetch(API_CONFIG.searchCoursesUrl, {
+  async function fetchSearchCourses(searchItem, page) {
+    const url = new URL(API_CONFIG.searchCoursesUrl);
+    url.searchParams.set("page", String(page || 1));
+    const response = await fetch(url.toString(), {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -109,7 +116,14 @@
         : Array.isArray(data)
           ? data
           : [];
-    return records;
+    const currentPage = Number(data.current_page || page || 1);
+    const lastPage = Number(data.last_page);
+    return {
+        records: records,
+        currentPage: currentPage,
+        hasNextPage: Boolean(data.next_page_url)
+          || (Number.isFinite(lastPage) && lastPage > currentPage)
+    };
   }
 
   async function searchCourses(searchItem) {
@@ -120,7 +134,12 @@
     }
 
     state.searchQuery = query;
+    const requestId = ++state.searchRequestId;
     state.isSearching = true;
+    state.isLoadingSearchPage = false;
+    state.searchResults = [];
+    state.searchCurrentPage = 1;
+    state.searchHasNextPage = false;
     document.getElementById("wa-ph-course-search-clear").hidden = false;
     document.getElementById("wa-ph-course-title").textContent = 'Search: "' + query + '"';
     const status = document.getElementById("wa-ph-course-status");
@@ -130,26 +149,33 @@
     document.getElementById("wa-ph-course-count").textContent = "Searching...";
 
     try {
-      const records = await fetchSearchCourses(query);
-      state.courses = mergeUniqueCourses([], records);
-      state.courseNextPage = null;
-      renderCourses(state.courses);
+      const result = await fetchSearchCourses(query, 1);
+      if (state.searchRequestId !== requestId) return;
+      state.searchResults = mergeUniqueCourses([], result.records);
+      state.searchCurrentPage = result.currentPage;
+      state.searchHasNextPage = result.hasNextPage;
+      renderCourses(state.searchResults);
     } catch (error) {
+      if (state.searchRequestId !== requestId) return;
       console.error("Course search error:", error);
-      state.isSearching = false;
       const status = document.getElementById("wa-ph-course-status");
       status.hidden = false;
       status.textContent = "Courses could not be searched. Please try again.";
       document.getElementById("wa-ph-course-grid").replaceChildren();
       document.getElementById("wa-ph-course-count").textContent = "";
     } finally {
-      if (state.isSearching) state.isSearching = false;
+      if (state.searchRequestId === requestId) state.isSearching = false;
     }
   }
 
   function clearCourseSearch() {
+    state.searchRequestId += 1;
     state.searchQuery = "";
     state.isSearching = false;
+    state.searchResults = [];
+    state.searchCurrentPage = 1;
+    state.searchHasNextPage = false;
+    state.isLoadingSearchPage = false;
     const input = document.getElementById("wa-ph-course-search-input");
     input.value = "";
     document.getElementById("wa-ph-course-search-clear").hidden = true;
@@ -370,13 +396,14 @@
     grid.replaceChildren();
     courses = mergeUniqueCourses([], courses);
 
-    status.hidden = !state.isLoadingAllCourses;
-    count.textContent = state.isLoadingAllCourses && !courses.length
+    const isLoadingCurrentCourses = !state.searchQuery && state.isLoadingAllCourses;
+    status.hidden = !isLoadingCurrentCourses;
+    count.textContent = isLoadingCurrentCourses && !courses.length
       ? "Loading courses..."
       : courses.length + (courses.length === 1 ? " programme" : " programmes");
 
     if (!courses.length) {
-      if (state.isLoadingAllCourses) return;
+      if (isLoadingCurrentCourses) return;
       grid.innerHTML = '<div class="wa-ph-empty-state"><strong>No courses found</strong><br><span>Try another subject area or check back soon.</span></div>';
       appendLoadMoreButton(grid);
       return;
@@ -452,20 +479,62 @@
       grid.appendChild(column);
     });
 
-    if (!state.isLoadingAllCourses) appendLoadMoreButton(grid);
+    if (!state.isLoadingAllCourses || state.searchQuery) appendLoadMoreButton(grid);
   }
 
   function appendLoadMoreButton(grid) {
-    if (!state.courseNextPage) return;
+    const hasNextPage = state.searchQuery ? state.searchHasNextPage : Boolean(state.courseNextPage);
+    if (!hasNextPage) return;
     const loadColumn = document.createElement("div");
     loadColumn.className = "col-12";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn wa-ph-primary-btn d-block mx-auto";
-    button.textContent = "Load More Courses";
-    button.addEventListener("click", loadNextCourses);
+    button.dataset.waPhLoadMore = "true";
+    button.disabled = state.isLoadingSearchPage;
+    button.textContent = state.isLoadingSearchPage ? "Loading..." : "Load More Courses";
+    button.addEventListener("click", function () {
+      if (state.searchQuery) {
+        loadNextSearchPage();
+      } else {
+        loadNextCourses();
+      }
+    });
     loadColumn.appendChild(button);
     grid.appendChild(loadColumn);
+  }
+
+  async function loadNextSearchPage() {
+    if (!state.searchQuery || !state.searchHasNextPage || state.isLoadingSearchPage) return;
+
+    const query = state.searchQuery;
+    const requestId = state.searchRequestId;
+    const nextPage = state.searchCurrentPage + 1;
+    state.isLoadingSearchPage = true;
+    const button = document.querySelector("#wa-ph-course-grid [data-wa-ph-load-more]");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Loading...";
+    }
+
+    try {
+      const result = await fetchSearchCourses(query, nextPage);
+      if (state.searchRequestId !== requestId) return;
+      state.searchResults = mergeUniqueCourses(state.searchResults, result.records);
+      state.searchCurrentPage = result.currentPage;
+      state.searchHasNextPage = result.hasNextPage;
+      state.isLoadingSearchPage = false;
+      renderCourses(state.searchResults);
+    } catch (error) {
+      if (state.searchRequestId !== requestId) return;
+      console.error("Course search pagination error:", error);
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Try Loading More Again";
+      }
+    } finally {
+      if (state.searchRequestId === requestId) state.isLoadingSearchPage = false;
+    }
   }
 
   async function loadAllCoursePages() {
@@ -488,20 +557,24 @@
           state.courses = mergeUniqueCourses(state.courses, pageResult.records);
         });
         state.courseNextPage = pageResults[pageResults.length - 1].nextPage;
-        renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
+        if (!state.searchQuery) {
+          renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
+        }
       }
     } catch (error) {
       console.error("Course pagination error:", error);
     } finally {
       state.isLoadingAllCourses = false;
-      renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
+      if (!state.searchQuery) {
+        renderCourses(state.selectedSubjectId ? filterCoursesBySubject(state.selectedSubjectId) : state.courses);
+      }
     }
   }
 
   async function loadNextCourses() {
     if (!state.courseNextPage || state.searchQuery) return;
     const button = Array.from(document.querySelectorAll("#wa-ph-course-grid button"))
-      .find(function (item) { return item.textContent === "Load More Courses"; });
+      .find(function (item) { return item.dataset.waPhLoadMore === "true"; });
     if (button) {
       button.disabled = true;
       button.textContent = "Loading...";
