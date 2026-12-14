@@ -428,7 +428,7 @@
       const badge = document.createElement("span");
       badge.className = "wa-ph-course-badge";
       badge.textContent = course.type === "c" ? "Self Paced" : "Live session";
-      imageWrap.append(image, badge);
+      // imageWrap.append(image, badge);
 
       const content = document.createElement("div");
       content.className = "wa-ph-course-content";
@@ -474,7 +474,7 @@
 
       footer.appendChild(price);
       content.append(meta, title, description, footer, actions);
-      card.append(imageWrap, content);
+      card.append(content, badge);
       column.appendChild(card);
       grid.appendChild(column);
     });
