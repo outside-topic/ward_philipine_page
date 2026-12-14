@@ -4,7 +4,7 @@
   const API_CONFIG = {
     subjectAreasUrl: "https://worldacademy.uk/api/v1/subject-areas",
     coursesUrl: "https://worldacademy.uk/api/v1/courses",
-    searchCoursesUrl: "https://worldacademy.uk/api/v1/search-courses",
+    searchCoursesUrl: "https://worldacademy.uk/api/v1/search-courses-ph",
     enquiryHandler: null,
     registrationHandler: null
   };
