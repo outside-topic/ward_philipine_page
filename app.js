@@ -252,7 +252,12 @@
     return course.image_url ?? course.image ?? course.thumbnail ?? fallbackImage;
   }
   function getCoursePrice(course) {
-    return course.fee ?? course.amount ?? course.price ?? course.regular_fee ?? null;
+    // return course.fee ?? null;
+    return 20;
+  }
+  function getRegularCoursePrice(course) {
+    // return course.regular_fee ?? null;
+    return 10;
   }
 
   function formatCourseStartDate(value) {
@@ -456,8 +461,30 @@
       footer.className = "wa-ph-course-footer";
       const price = document.createElement("div");
       price.className = "wa-ph-course-price";
-      const priceValue = getCoursePrice(course);
-      // price.innerHTML = "Course fee" + (priceValue ? "<strong>USD " + escapeHtml(String(priceValue)) + "</strong>" : "<strong>Contact us</strong>");
+      const priceLabel = document.createElement("span");
+      priceLabel.textContent = "Course fee";
+      price.appendChild(priceLabel);
+
+      const regularFee = getRegularCoursePrice(course);
+      const specialFee = getCoursePrice(course);
+      if (regularFee !== null && String(regularFee).trim() !== "") {
+        const regularLine = document.createElement("span");
+        regularLine.className = "wa-ph-course-price-regular";
+        regularLine.textContent = "Regular: USD " + String(regularFee);
+        price.appendChild(regularLine);
+      }
+      if (specialFee !== null && String(specialFee).trim() !== "") {
+        const specialLine = document.createElement("strong");
+        specialLine.className = "wa-ph-course-price-special";
+        specialLine.textContent = "Special: USD " + String(specialFee);
+        price.appendChild(specialLine);
+      }
+      if ((regularFee === null || String(regularFee).trim() === "")
+        && (specialFee === null || String(specialFee).trim() === "")) {
+        const unavailable = document.createElement("strong");
+        unavailable.textContent = "Contact us";
+        price.appendChild(unavailable);
+      }
 
       const actions = document.createElement("div");
       actions.className = "wa-ph-course-actions";

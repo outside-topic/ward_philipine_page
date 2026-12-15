@@ -513,6 +513,8 @@
   font-family: "Manrope", sans-serif;
   font-size: 20px;
 }
+.wa-ph-course-price-regular { display: block; color: var(--wa-ph-muted); font-size: 12px; text-decoration: line-through; }
+.wa-ph-course-price .wa-ph-course-price-special { color: var(--wa-ph-teal); font-size: 16px; }
 
 .wa-ph-course-actions {
   display: grid;
