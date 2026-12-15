@@ -252,12 +252,15 @@
     return course.image_url ?? course.image ?? course.thumbnail ?? fallbackImage;
   }
   function getCoursePrice(course) {
-    // return course.fee ?? null;
-    return 20;
+    console.log(course.amount_php);
+    
+    return course.amount_php ?? null;
+    // return 20;
   }
   function getRegularCoursePrice(course) {
-    // return course.regular_fee ?? null;
-    return 10;
+    console.log(course.regular_amount_php);
+    return course.regular_amount_php ?? null;
+    // return 10;
   }
 
   function formatCourseStartDate(value) {
@@ -470,13 +473,13 @@
       if (regularFee !== null && String(regularFee).trim() !== "") {
         const regularLine = document.createElement("span");
         regularLine.className = "wa-ph-course-price-regular";
-        regularLine.textContent = "Regular: USD " + String(regularFee);
+        regularLine.textContent = "Regular: PHP " + String(regularFee);
         price.appendChild(regularLine);
       }
       if (specialFee !== null && String(specialFee).trim() !== "") {
         const specialLine = document.createElement("strong");
         specialLine.className = "wa-ph-course-price-special";
-        specialLine.textContent = "Special: USD " + String(specialFee);
+        specialLine.textContent = "Special: PHP " + String(specialFee);
         price.appendChild(specialLine);
       }
       if ((regularFee === null || String(regularFee).trim() === "")
